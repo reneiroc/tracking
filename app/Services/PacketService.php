@@ -60,7 +60,7 @@ class PacketService
         // La cache key incluye el filtro para que cada combinación tenga su caché
         $cacheKey = 'packets_list_' . ($status ?? 'all');
 
-        // Cache::remember: "si existe en caché devuélvelo, si no ejecuta el closure y guárdalo"
+        // Cache::remember: "si existe en caché devuélvelo, si no ejecuta y lo guarda"
         return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($status) {
             $query = Packet::query();
 
