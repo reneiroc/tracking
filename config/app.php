@@ -122,5 +122,14 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+    /*
+    |--------------------------------------------------------------------------
+    | Carrier Webhook Secret
+    |--------------------------------------------------------------------------
+    |
+    | Este valor es el secreto utilizado para firmar las solicitudes webhook del conductor.
+    |
+    */
+    'carrier_webhook_secret' => env('CARRIER_WEBHOOK_SECRET'),
 
 ];
