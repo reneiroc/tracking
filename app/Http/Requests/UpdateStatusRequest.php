@@ -7,6 +7,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateStatusRequest extends FormRequest
 {
+    // Como no tenemos auth, siempre retornamos true
+
     public function authorize(): bool
     {
         return true;
