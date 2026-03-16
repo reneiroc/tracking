@@ -16,6 +16,8 @@ class PacketService
     public function createPacket(array $data): Packet
     {
         $packet = Packet::create($data);
+        // Refresh para obtener los valores por defecto de la base de datos (como el status "created")
+        $packet->refresh();
 
         // Invalidamos el caché de la lista porque hay un nuevo packet
         $this->clearListCache();

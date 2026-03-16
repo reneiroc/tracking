@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StorePacketRequest extends FormRequest
 {
-
+    /**
      * Determine if the user is authorized to make this request.
      */
     // Como no tenemos auth, siempre retornamos true
