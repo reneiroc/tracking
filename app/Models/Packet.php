@@ -28,6 +28,7 @@ class Packet extends Model
     // Usamos este metodo para validar las transiciones
     public function canTransitionTo(string $newStatus): bool
     {
+        //dd(['Status Nuevo' => $newStatus, 'Status Actual' => $this->status]);
         return in_array($newStatus, self::VALID_TRANSITIONS[$this->status] ?? []);
     }
 }

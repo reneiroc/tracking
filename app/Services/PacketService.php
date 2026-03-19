@@ -42,6 +42,9 @@ class PacketService
         $oldStatus = $packet->status;
 
         $packet->update(['status' => $newStatus]);
+        //Revisamos campos es en packet
+        // dd($packet);
+        //******************** */
 
         // Invalidamos el caché porque el estado cambió
         $this->clearListCache();

@@ -48,6 +48,8 @@ class SendStatusWebhook implements ShouldQueue
         $response = Http::timeout(10)->post($webhookUrl, $payload);
 
         if (!$response->successful()) {
+            // Lanzamos la excepción, Laravel reintentará el job automáticamente
+            // según el número de reintentos que definimos en la propiedad $tries
             throw new \Exception("Webhook falló con status: {$response->status()}");
         }
 

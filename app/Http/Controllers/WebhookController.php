@@ -22,7 +22,7 @@ class WebhookController extends Controller
 
         // Construimos el payload SIN el campo signature segun el requerimiento
         $bodyWithoutSignature = $request->except('signature');
-
+        // dd(['Body' => $request->all()]);
         // Generamos la firma esperada con nuestro secreto
         $expectedSignature = 'sha256=' . hash_hmac(
             'sha256',
@@ -30,21 +30,22 @@ class WebhookController extends Controller
             config('app.carrier_webhook_secret')
         );
 
-        //dd Temporal
+        //dd Temporal para revision de firma
+        /*
+            $payload = json_encode($bodyWithoutSignature);
+            $expectedSignature = 'sha256=' . hash_hmac(
+                'sha256',
+                $payload,
+                config('app.carrier_webhook_secret')
+            );
 
-        $payload = json_encode($bodyWithoutSignature);
-        $expectedSignature = 'sha256=' . hash_hmac(
-            'sha256',
-            $payload,
-            config('app.carrier_webhook_secret')
-        );
-
-        dd([
-            'payload' => $payload,
-            'expected' => $expectedSignature,
-            'received' => $receivedSignature,
-            'secret' => config('app.carrier_webhook_secret'),
-        ]);
+            dd([
+                'payload' => $payload,
+                'expected' => $expectedSignature,
+                'received' => $receivedSignature,
+                'secret' => config('app.carrier_webhook_secret'),
+            ]);
+        */
         // comparamos con hash_equals
         if (!hash_equals($expectedSignature, $receivedSignature ?? '')) {
             return response()->json(['error' => 'Firma inválida.'], 401);
@@ -59,7 +60,7 @@ class WebhookController extends Controller
 
         // Actualizamos el estado
         try {
-            $updated = $this->packetService->changeStatus($packet, 'delivered');
+            $updated = $this->packetService->changeStatus($packet, $request->input('status'));
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json(['error' => $e->errors()], 422);
         }
