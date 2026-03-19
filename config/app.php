@@ -122,6 +122,7 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+    'webhook_url' => env('WEBHOOK_URL'),
     /*
     |--------------------------------------------------------------------------
     | Carrier Webhook Secret

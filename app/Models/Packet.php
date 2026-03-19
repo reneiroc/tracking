@@ -6,8 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Packet extends Model
 {
-    // $fillable campos que se pueden asignar masivamente
-    // Mejora la seguridad evitando que se pueda asignar campos no esperados
+    // $fillable campos que se pueden asignar masivamente para mejorar la seguridad
     protected $fillable = [
         'tracking_code',
         'recipient_name',
@@ -17,8 +16,8 @@ class Packet extends Model
         'status',
     ];
 
-    // Definimos unas transiciones entre estados válidas como constante del modelo
-    // asi mantenemos la información en el del dominio de Packet
+    // Definimos las transiciones entre estados válidas como constante
+
     const VALID_TRANSITIONS = [
         'created' => ['in_transit'],
         'in_transit' => ['delivered', 'failed'],
@@ -26,7 +25,7 @@ class Packet extends Model
         'failed' => [],
     ];
 
-    // Usamos este metodo para validar: ¿puede este packet ir a $newStatus?
+    // Usamos este metodo para validar las transiciones
     public function canTransitionTo(string $newStatus): bool
     {
         return in_array($newStatus, self::VALID_TRANSITIONS[$this->status] ?? []);

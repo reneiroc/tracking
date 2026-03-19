@@ -1,59 +1,206 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📦 Shipping Tracker API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST para gestión y tracking de envíos, construida con Laravel 12.
 
-## About Laravel
+## 🛠️ Requisitos
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.2 o superior
+- Composer
+- SQLite (viene incluido con PHP)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Instalación paso a paso
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. Clonar el repositorio
+```bash
+git clone https://github.com/reneiroc/tracking.git
+cd tracking
+```
 
-## Learning Laravel
+### 2. Instalar dependencias
+```bash
+composer install
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 3. Configurar el entorno
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 4. Crear la base de datos SQLite
+```bash
+touch database/database.sqlite
+```
 
-## Laravel Sponsors
+### 5. Ejecutar migraciones
+```bash
+php artisan migrate
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 6. Levantar el servidor
+```bash
+php artisan serve
+```
 
-### Premium Partners
+La API estará disponible en: `http://localhost:8000/api`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+---
 
-## Contributing
+## ⚙️ Variables de entorno
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Copia `.env.example` a `.env` y configura:
 
-## Code of Conduct
+| Variable                 | Descripción                                              | Ejemplo                          |
+|--------------------------|----------------------------------------------------------|----------------------------------|
+| `DB_CONNECTION`          | Driver de base de datos                                  | `sqlite`                         |
+| `QUEUE_CONNECTION`       | Driver de colas para Jobs asíncronos                     | `database`                       |
+| `WEBHOOK_URL`            | URL externa que recibe notificaciones de cambio de estado| `https://webhook.site/xxx`       |
+| `CARRIER_WEBHOOK_SECRET` | Secreto compartido para validar firma HMAC del carrier   | `mi-secreto-super-seguro`        |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### `.env.example`
+```env
+APP_NAME="Shipping Tracker"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost
 
-## Security Vulnerabilities
+DB_CONNECTION=sqlite
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+QUEUE_CONNECTION=database
 
-## License
+WEBHOOK_URL=https://webhook.site/tu-url-aqui
+CARRIER_WEBHOOK_SECRET=mi-secreto-super-seguro
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## ▶️ Levantar el Queue Worker
+
+Para que los Jobs (webhooks salientes) se ejecuten en segundo plano, necesitas correr el worker en una terminal separada:
+```bash
+php artisan queue:work
+```
+
+> Sin el worker corriendo, los Jobs quedarán en cola pero no se ejecutarán.
+
+---
+
+## Correr los tests
+```bash
+php artisan test
+```
+
+---
+
+## Endpoints de la API
+
+### Crear envío
+```
+POST /api/packets
+```
+**Body:**
+```json
+{
+    "tracking_code": "TRK-001",
+    "recipient_name": "Juan Pérez",
+    "recipient_email": "juan@example.com",
+    "destination_address": "Calle Falsa 123, Buenos Aires",
+    "weight_grams": 500
+}
+```
+
+---
+
+### Listar envíos
+```
+GET /api/packets
+GET /api/packets?status=in_transit
+```
+
+---
+
+### Ver detalle de un envío
+```
+GET /api/packets/{id}
+```
+
+---
+
+### Cambiar estado
+```
+PUT /api/packets/{id}/status
+```
+**Body:**
+```json
+{
+    "status": "in_transit"
+}
+```
+
+**Transiciones válidas:**
+```
+created → in_transit
+in_transit → delivered
+in_transit → failed
+```
+
+---
+
+### Webhook entrante (desde conductor externo)
+```
+POST /api/webhooks/carrier
+```
+**Body:**
+```json
+{
+    "tracking_code": "TRK-001",
+    "status": "delivered",
+    "timestamp": "2024-03-10T15:30:00Z",
+    "signature": "sha256=xxxx"
+}
+```
+
+La firma se genera así:
+```php
+$payload = json_encode($bodyWithoutSignature);
+$signature = 'sha256=' . hash_hmac('sha256', $payload, CARRIER_WEBHOOK_SECRET);
+```
+
+---
+
+## NOTA: Para postman usar en el header del request, Accept: application/json y Content-Type: application/json para poder recibir jsons y no nos redirija al home de la app y asi poder ver el error en caso de que exista.
+
+## 🏗️ Decisiones de diseño
+
+### Arquitectura
+
+El proyecto sigue una arquitectura en capas clara:
+```
+Request → FormRequest (validación) → Controller → Service (lógica) → Model → DB
+                                          ↓
+                                    API Resource (respuesta JSON)
+```
+
+- **Controller**: Solo coordina. Recibe, delega y responde. Sin lógica de negocio.
+- **Service Layer** (`PacketService`): Toda la lógica de negocio vive aquí. Las reglas de transición de estados, la invalidación del caché y el disparo de Jobs se hacen en el Service.
+- **FormRequest**: Validaciones aisladas. El Controller recibe datos ya validados.
+- **API Resource**: Campos explicitos del JSON de respuesta. Protege contra exponer campos internos.
+
+### Caché
+
+- **Estrategia**: Cache-aside con invalidación al cambiar un estado
+- **TTL**: 5 minutos.
+- **Invalidación**: Se limpia al crear un packet o al cambiar su estado.
+- **Claves**: Una por combinación de filtro (`packets_list_all`, `packets_list_in_transit`, etc.).
+
+### Cola de Jobs
+
+- **Driver**: `database` 
+- **Reintentos**: 2 intentos (`$tries = 2`).
+- **Fallo definitivo**: Se loguea en `storage/logs/laravel.log`.
+
+### Seguridad del Webhook entrante
+
+- Validación HMAC con `hash_equals()` (comparación en tiempo constante para evitar timing attacks).
+- El payload se firma sin el campo `signature` para evitar circularidad.
